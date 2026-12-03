@@ -340,3 +340,9 @@ calls, so one can succeed while another fails (stock); paid lines leave the cart
 Backend checked with mocked payment responses (success, partial, declined, service down 502, bad method,
 empty/invalid cart, quantity cap 20) and the cart UI in headless Chrome (4 items = $403.30). Not run: the real
 stack. Old `/buy` (Buy now) still works.
+
+### Fix: local-k8s-up.sh did not pick up a rebuilt image (2026-12-03)
+
+Kareem still saw the first redesign (no cart) after re-running `local-k8s-up.sh`. Cause: images are always
+tagged `:dev`, so `kubectl apply` reports `web unchanged` and the running pods keep the old image even though the
+new one was imported. The script now runs `kubectl rollout restart` for web, search and payment after the apply.
