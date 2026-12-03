@@ -1,4 +1,4 @@
-# Demo runbook (7 Dec 2026, ~20 minutes)
+# Demo runbook (Sun 6 Dec 2026, 7:00 PM Africa/Cairo, ~20 minutes)
 
 ## Before the demo (T-60 min)
 

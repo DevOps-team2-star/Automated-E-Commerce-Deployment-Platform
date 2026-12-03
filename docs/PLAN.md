@@ -18,7 +18,7 @@ You will build all 9 deliverables in 13 working days. Everything runs locally fi
 | Container registry | Docker Hub (free account) | Simplest for Jenkins to push and k3s to pull |
 | Config per environment | Kustomize overlays `local` and `aws` | Built into `kubectl`, no extra tool |
 | CI/CD | Jenkins in Docker on your laptop; separate jobs for app pipeline, `infra-apply`, `infra-destroy` | Infra is created and destroyed on demand |
-| Deadline | Demo on 7 Dec 2026 | Schedule below has no slack, so cut lines are marked |
+| Deadline | Demo on 6 Dec 2026, 7:00 PM | Schedule below has no slack, so cut lines are marked |
 
 **How each part is laid out**
 
@@ -39,9 +39,14 @@ One Jenkins on your laptop builds once and deploys the same images to two places
 
 On AWS the database moves out of the cluster into RDS, and an ALB replaces `localhost:8080` as the front door; everything else is identical to local.
 
-## Schedule to 7 December
+## Schedule to 6 December
 
-Local work runs 24 Nov – 2 Dec; AWS work runs 3–6 Dec; 7 Dec is the demo. AWS is only switched on for the days marked “AWS on”, and the destroy job runs at the end of each of those days.
+> **Updated 2026-12-03:** the demo was moved up to **Sunday 6 December, 7:00 PM Africa/Cairo**
+> (one day earlier than originally planned). The rehearsal day that used to be 6 Dec is gone —
+> Parts 7-9 now have to fit into 3-5 Dec, and the morning of 6 Dec is rehearsal before the
+> evening demo.
+
+Local work ran 24 Nov – 2 Dec; AWS work runs 3–5 Dec; 6 Dec is rehearsal + the demo. AWS is only switched on for the days marked “AWS on”, and the destroy job runs at the end of each of those days.
 
 | Day | Date | Part | Phases | AWS |
 | --- | --- | --- | --- | --- |
@@ -57,8 +62,8 @@ Local work runs 24 Nov – 2 Dec; AWS work runs 3–6 Dec; 7 Dec is the demo. AW
 | 10 | Thu 3 Dec | Part 7 — Terraform on AWS | apply VPC, EC2, RDS, S3, ALB; `infra-apply` and `infra-destroy` jobs | **on** → destroy |
 | 11 | Fri 4 Dec | Part 8 — Ansible | inventory from Terraform, roles: common, k3s server/agent, app config | **on** → destroy |
 | 12 | Sat 5 Dec | Part 9 — Full AWS run | one-click: apply → ansible → deploy → monitor → rollback demo → destroy | **on** → destroy |
-| 13 | Sun 6 Dec | Rehearsal + study | timed demo rehearsal, README, diagrams, Questions bank | **on** → destroy |
-| — | Mon 7 Dec | **Demo** | apply \~1 hour before, present, destroy right after | **on** → destroy |
+| — | Sun 6 Dec, morning | Rehearsal | timed demo rehearsal, README, diagrams, Questions bank | **on** → destroy |
+| — | **Sun 6 Dec, 7:00 PM** | **Demo** | apply \~1 hour before, present, destroy right after | **on** → destroy |
 
 [Diagram: phase dependencies · local track, automation, AWS track — see the online plan doc]
 
@@ -954,7 +959,7 @@ ansible_ssh_private_key_file=~/.ssh/ecom-demo
 
 ## Part 9 — AWS demo day, cost guardrails and demo script
 
-**Goal:** on 7 Dec you build the AWS environment from nothing, show every deliverable live in about 20 minutes, and destroy it while the instructor watches.
+**Goal:** on 6 Dec (evening) you build the AWS environment from nothing, show every deliverable live in about 20 minutes, and destroy it while the instructor watches.
 
 ### Cost guardrails (set up on day 10, before the first apply)
 
@@ -987,7 +992,7 @@ ansible_ssh_private_key_file=~/.ssh/ecom-demo
 9. **Monitoring (1 min)** — Golden Signals dashboard, an alert firing (scale payment to 0 for a moment).
 10. **Destroy (1 min)** — run `infra-destroy`; explain the nightly safety net and cost tags.
 
-**Backup plan:** record a full run on 6 Dec (screen recording). If AWS or the network fails on the day, show the recording plus the same flow live on the local k3d cluster — every part works there too.
+**Backup plan:** record a full run on 5 Dec (screen recording). If AWS or the network fails on the day, show the recording plus the same flow live on the local k3d cluster — every part works there too.
 
 ### Final submission checklist
 
