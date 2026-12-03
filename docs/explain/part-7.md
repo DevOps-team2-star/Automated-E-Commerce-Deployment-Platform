@@ -134,7 +134,7 @@ Limit: emulated EC2 instances are records, not real servers, so Ansible/k3s are 
 1. Show the folder tree: `bootstrap`, `modules/*`, `envs/demo`.
 2. Run `./terraform/emulator.sh cycle` and narrate: bootstrap → plan → apply → counts → destroy.
 3. Point at the generated `ansible/inventory/aws.ini`: "Terraform wrote Ansible's inventory."
-4. Show a validation firing: `-var agent_count=9`.
+4. Show a validation firing: `TF_EXTRA_ARGS="-var agent_count=9" ./terraform/emulator.sh apply` (a `TF_VAR_` env var would NOT work: demo.tfvars overrides it).
 5. Show the S3 versioning of state as the infra-rollback story.
 
 ## 5 questions an instructor is likely to ask
