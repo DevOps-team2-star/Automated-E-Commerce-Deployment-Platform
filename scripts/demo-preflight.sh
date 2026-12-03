@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Part 9: read-only check that everything the demo needs is up. Changes nothing.
-#   ./scripts/demo-preflight.sh [shop-url]      default http://localhost:8080
+#   ./scripts/demo-preflight.sh [shop-url]      default http://localhost:8888
 # Ends with READY (exit 0) or lists what to fix (exit 1).
 set -uo pipefail
-URL=${1:-http://localhost:8080}
+URL=${1:-http://localhost:8888}
 bad=0
 ok()   { printf '  OK    %s\n' "$1"; }
 fail() { printf '  FIX   %s\n        -> %s\n' "$1" "$2"; bad=$((bad+1)); }
@@ -34,7 +34,7 @@ fi
 
 echo "==> Storefront at $URL"
 code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$URL/" || true)
-[ "$code" = "200" ] && ok "GET / -> 200" || fail "GET / -> ${code:-no answer}" "check the k3d port mapping 8080 -> :80 and the nginx Service"
+[ "$code" = "200" ] && ok "GET / -> 200" || fail "GET / -> ${code:-no answer}" "check the k3d port mapping 8888 -> :80 and the nginx Service"
 for path in /api/search/search?q=a /healthz; do
   c=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$URL$path" || true)
   [ "$c" = "200" ] && ok "GET $path -> 200" || warn "GET $path -> ${c:-no answer} (adjust the path if your routes differ)"
