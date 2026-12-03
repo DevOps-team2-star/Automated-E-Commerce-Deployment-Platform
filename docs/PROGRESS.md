@@ -301,3 +301,17 @@ than docs/PLAN.md's original schedule (which had the demo on Monday 7 Dec, with 
 (Ansible) and Part 9 (full AWS run + rehearsal) now need to fit into 3 remaining days (3-5 Dec)
 instead of 4, with the demo itself happening on what was planned as the rehearsal day. Schedule
 updated in docs/PLAN.md; HANDS-ON-GUIDE.md's open items re-ordered accordingly.
+
+## Parts 7 and 8 confirmed on Kareem's PC (2026-12-03)
+
+Part 7 (Terraform) ran against the local emulator (MiniStack): `./terraform/emulator.sh cycle` applied and
+destroyed 47 resources and ended `EC2 instances left: 0` / `Done (cycle)`; the `agent_count` validation rejected 9.
+Part 8 (Ansible) static checks passed: inventory graph, `--syntax-check`, `--list-tasks` (4 plays).
+Real AWS was not used (still postponed). Part 8 against real servers remains untested.
+
+Problems found on the way and fixed:
+- `emulator.sh` hid `terraform init` output, so the ~100 MB AWS provider download looked like a hang;
+  now it shows the tail of init and shares one plugin cache with bootstrap (PR #26).
+- My validation test (`TF_VAR_agent_count=9`) was wrong: `demo.tfvars` overrides `TF_VAR_*`, so the value never
+  arrived. Added `TF_EXTRA_ARGS` passthrough and corrected the docs (PR #27).
+- Not verified by Kareem: the pre-destroy resource-count block of `cycle`.
