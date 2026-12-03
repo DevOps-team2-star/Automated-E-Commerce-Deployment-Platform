@@ -315,3 +315,14 @@ Problems found on the way and fixed:
 - My validation test (`TF_VAR_agent_count=9`) was wrong: `demo.tfvars` overrides `TF_VAR_*`, so the value never
   arrived. Added `TF_EXTRA_ARGS` passthrough and corrected the docs (PR #27).
 - Not verified by Kareem: the pre-destroy resource-count block of `cycle`.
+
+## Storefront redesign (branch feat/storefront-redesign, 2026-12-03) - NOT merged until Kareem tests it
+
+Kareem asked for an e-commerce look and feel (large search bar, category strip, product grid, price and stock
+badges, sort and in-stock filter). Only the `PAGE` template in `app/web/app.py` changed (CLAUDE.md says the app
+code is provided; this is an explicit request from Kareem, noted here). Kept unchanged: routes (`/`, `/buy`,
+`/health`, `/ready`, `/metrics`), `STORE_TITLE`, `FAIL_READY`, the `version ...` text that Jenkins' smoke test
+greps for, and the Prometheus metrics. Own branding (title from `STORE_TITLE`), no third-party logo or name.
+Checked by rendering the page with sample data (home, search, message banner, empty result, mobile width) and by
+running the sort and in-stock filter in headless Chrome. Not run: the real stack and the Jenkins pipeline.
+Fallback if anything goes wrong: tag `v0.9.0`.
