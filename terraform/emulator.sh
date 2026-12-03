@@ -61,7 +61,7 @@ export TF_VAR_ami_id=$AMI
 
 # -lock=false: S3-native locking needs conditional writes, which emulators may not implement.
 TF="terraform -chdir=envs/demo"
-VARS="-var-file=demo.tfvars"
+VARS="-var-file=demo.tfvars ${TF_EXTRA_ARGS:-}"   # e.g. TF_EXTRA_ARGS="-var agent_count=9" (CLI -var beats the tfvars file; TF_VAR_* does not)
 
 verify() {
   echo "==> What the emulator now holds"
