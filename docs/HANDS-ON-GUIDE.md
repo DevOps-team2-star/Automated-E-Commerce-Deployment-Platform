@@ -258,7 +258,7 @@ job, click **Build with Parameters**, leave `TARGET_ENV=local`, click **Build**.
 
 ## Part 6 — Automated rollback
 
-**Status: 🟡 built (from earlier work, URL default just fixed to match Part 3's new port) — needs your manual test**
+**Status: ✅ confirmed 2026-12-03 — rollout stuck as expected on the bad release (`FAIL_READY=true`, old pods stayed `Running`), `kubectl rollout undo` succeeded, `web` rolled back and became ready — traffic during the whole bad-release-and-rollback cycle: 6571/6571 responses were `[200]`, zero downtime**
 
 - Infographic: shown in chat ✅
 - Manual test steps: below ✅

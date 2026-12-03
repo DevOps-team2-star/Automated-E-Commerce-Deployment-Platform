@@ -280,3 +280,24 @@ all 7 stages green (Checkout, Lint, Build, Test, Push, Deploy, Verify ~2min each
 full CI/CD loop works end to end against the local k3d cluster. Added docs/explain/part-6.md ahead
 of the rollback demo; also fixed scripts/rollback-demo.sh's default URL from the old
 http://localhost:8080 to http://localhost:8888 to match Part 3's LB_PORT fix.
+
+## Part 6 confirmed on Kareem's PC (2026-12-03)
+
+scripts/rollback-demo.sh ran against http://localhost:8888. Deployed a deliberately bad web
+release (FAIL_READY=true, new pods never pass readiness); kubectl rollout status correctly timed
+out waiting for the new replicas, while the old pods stayed Running and kept serving traffic.
+kubectl rollout undo rolled the Deployment back to the previous revision and it became ready
+again. Background traffic generated for the full 150s of the bad-release-and-rollback window
+(hey against web + search + payment) came back 6571/6571 `[200]` — zero failed requests, i.e. zero
+observable downtime from the client's point of view, confirming the rolling-update strategy
+(maxUnavailable: 0) plus manual rollback keeps the storefront up even when a release fails
+readiness.
+
+## Demo date correction (2026-12-03)
+
+Kareem confirmed the final demo is **Sunday 6 December, 7:00 PM Africa/Cairo** — one day earlier
+than docs/PLAN.md's original schedule (which had the demo on Monday 7 Dec, with 6 Dec as
+"Rehearsal + study"). This compresses the remaining schedule by a day: Part 7 (Terraform), Part 8
+(Ansible) and Part 9 (full AWS run + rehearsal) now need to fit into 3 remaining days (3-5 Dec)
+instead of 4, with the demo itself happening on what was planned as the rehearsal day. Schedule
+updated in docs/PLAN.md; HANDS-ON-GUIDE.md's open items re-ordered accordingly.
