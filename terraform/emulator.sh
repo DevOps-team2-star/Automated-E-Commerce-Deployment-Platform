@@ -26,6 +26,9 @@ export TF_VAR_db_password=emulator-only-pass
 export TF_VAR_admin_cidr=203.0.113.10/32
 export TF_VAR_public_key_path=$KEY.pub TF_VAR_private_key_path=$KEY
 export TF_VAR_enable_rds=$ENABLE_RDS TF_VAR_enable_alb=$ENABLE_ALB
+# Share one copy of the ~100 MB AWS provider between bootstrap and envs/demo (downloaded once, not twice).
+export TF_PLUGIN_CACHE_DIR=${TF_PLUGIN_CACHE_DIR:-$HOME/.terraform.d/plugin-cache}
+mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
 echo "==> Emulator: $URL  (RDS=$ENABLE_RDS, ALB=$ENABLE_ALB)"
 aws sts get-caller-identity --query Account --output text >/dev/null || { echo "Emulator not reachable at $URL (run scripts/emulator-up.sh)"; exit 1; }
@@ -51,7 +54,7 @@ skip_credentials_validation = true
 skip_requesting_account_id  = true
 skip_metadata_api_check     = true
 HCL
-terraform -chdir=envs/demo init -input=false -reconfigure -backend-config=/tmp/backend-emulator.hcl >/dev/null
+terraform -chdir=envs/demo init -input=false -reconfigure -backend-config=/tmp/backend-emulator.hcl 2>&1 | tail -8
 echo "    state: s3://$BUCKET/demo/terraform.tfstate (emulated)"
 
 # Emulators ship their own fake AMIs: use the first one instead of the Ubuntu lookup.
