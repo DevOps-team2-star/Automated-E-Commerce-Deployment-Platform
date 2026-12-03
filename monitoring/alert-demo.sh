@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Part 4: makes payment return 5xx for 30% of requests, sends traffic, and shows ShopHighErrorRate
 # going Pending -> Firing in Prometheus. Then restores payment.
-#   ./monitoring/alert-demo.sh [shop-url]   default http://localhost:8080 (Prometheus via port-forward on 9090)
+#   ./monitoring/alert-demo.sh [shop-url]   default http://localhost:8888 (Prometheus via port-forward on 9090)
 set -euo pipefail
-URL=${1:-http://localhost:8080}
+URL=${1:-http://localhost:8888}
 PROM=${PROM:-http://localhost:9090}
 trap 'kubectl -n shop set env deploy/payment ERROR_RATE=0 >/dev/null; echo "payment restored (ERROR_RATE=0)"' EXIT
 kubectl -n shop set env deploy/payment ERROR_RATE=0.3

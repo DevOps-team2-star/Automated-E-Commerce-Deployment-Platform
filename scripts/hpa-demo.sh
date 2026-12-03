@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Part 3: load the search API for a few minutes and watch the HPA add pods, then remove them.
-#   ./scripts/hpa-demo.sh [url] [seconds]   default http://localhost:8080  180
+#   ./scripts/hpa-demo.sh [url] [seconds]   default http://localhost:8888  180
 set -euo pipefail
-URL=${1:-http://localhost:8080}
+URL=${1:-http://localhost:8888}
 SECS=${2:-180}
 echo "==> Before"; kubectl -n shop get hpa
 echo "==> Load: hey -z ${SECS}s -c 60 $URL/api/search/search?q=a  (running in background)"
