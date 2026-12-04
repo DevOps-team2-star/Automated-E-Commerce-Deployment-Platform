@@ -12,6 +12,8 @@ preflight script solves the first, the runbook solves the second.
 | [`scripts/demo-preflight.sh`](https://github.com/DevOps-team2-star/Automated-E-Commerce-Deployment-Platform/blob/main/scripts/demo-preflight.sh) | Read-only checklist as code. Checks tools, the k3d cluster, that every shop pod is `Running` and Ready, the HPA, monitoring pods, the storefront (HTTP 200), Jenkins on :8090, the AWS emulator, and the git state. Prints `OK` / `FIX` (with the exact command to fix it) and ends with `READY` or `NOT READY`. It changes nothing, so it is safe to run any time. |
 | [`docs/DEMO.md`](https://github.com/DevOps-team2-star/Automated-E-Commerce-Deployment-Platform/blob/main/docs/DEMO.md) | The runbook. **Local mode** (no AWS: local k3d + AWS emulator) is the default; **AWS mode** is kept for when real AWS is approved. Each row = minutes, what to show, what to say. |
 
+| [`scripts/rehearsal.sh`](https://github.com/DevOps-team2-star/Automated-E-Commerce-Deployment-Platform/blob/main/scripts/rehearsal.sh) | One command that runs every automated demo step in order (preflight, storefront + cart + payment methods, HPA under load, bad release + rollback, alert Pending -> Firing, Terraform apply/destroy on the emulator), times each, prints a PASS/FAIL table and saves `rehearsal-<date>.log` as evidence (the log is git-ignored). |
+
 ## How it works (the script)
 - `have()` / `ok()` / `fail()` / `warn()` are tiny helpers; `fail` counts problems and the exit code is non-zero when any exist.
 - Pod readiness is read with `kubectl get pods` and `awk`: the READY column `1/1` must have equal halves and STATUS must be `Running`.
@@ -21,7 +23,8 @@ preflight script solves the first, the runbook solves the second.
 ## Demo commands
 ```bash
 ./scripts/demo-preflight.sh                 # 10 seconds, expect READY
-# then follow docs/DEMO.md -> Local mode, with a stopwatch
+./scripts/rehearsal.sh                      # ~20 minutes, all automated steps + a PASS/FAIL table
+# then do the manual steps from docs/DEMO.md on camera (Jenkins pipeline run, Grafana)
 ```
 
 ## What is honest to say in the demo
