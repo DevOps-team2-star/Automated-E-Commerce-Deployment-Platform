@@ -315,3 +315,34 @@ Problems found on the way and fixed:
 - My validation test (`TF_VAR_agent_count=9`) was wrong: `demo.tfvars` overrides `TF_VAR_*`, so the value never
   arrived. Added `TF_EXTRA_ARGS` passthrough and corrected the docs (PR #27).
 - Not verified by Kareem: the pre-destroy resource-count block of `cycle`.
+
+## Storefront redesign (branch feat/storefront-redesign, 2026-12-03) - NOT merged until Kareem tests it
+
+Kareem asked for an e-commerce look and feel (large search bar, category strip, product grid, price and stock
+badges, sort and in-stock filter). Only the `PAGE` template in `app/web/app.py` changed (CLAUDE.md says the app
+code is provided; this is an explicit request from Kareem, noted here). Kept unchanged: routes (`/`, `/buy`,
+`/health`, `/ready`, `/metrics`), `STORE_TITLE`, `FAIL_READY`, the `version ...` text that Jenkins' smoke test
+greps for, and the Prometheus metrics. Own branding (title from `STORE_TITLE`), no third-party logo or name.
+Checked by rendering the page with sample data (home, search, message banner, empty result, mobile width) and by
+running the sort and in-stock filter in headless Chrome. Not run: the real stack and the Jenkins pipeline.
+Fallback if anything goes wrong: tag `v0.9.0`.
+
+### Storefront: shopping cart and payment methods (same branch, 2026-12-03)
+
+Cart is kept in the browser (localStorage); header shows item count and total, a side drawer lets you change
+quantities, remove lines and choose a payment method (card test, cash on delivery, bank transfer, digital wallet).
+New route `POST /checkout` in `app/web/app.py` calls the existing payment service once per cart line
+(`/pay` with `quantity`), so the payment service, the database schema and the metrics are unchanged. The price
+always comes from the database, not from the browser. The payment method is a demo choice: it is shown in the
+confirmation but not stored (the `orders` table has no such column) and no card data is collected; "Simulate a
+declined card" sends the card number the payment service always declines. Several lines are separate payment
+calls, so one can succeed while another fails (stock); paid lines leave the cart, failed lines stay.
+Backend checked with mocked payment responses (success, partial, declined, service down 502, bad method,
+empty/invalid cart, quantity cap 20) and the cart UI in headless Chrome (4 items = $403.30). Not run: the real
+stack. Old `/buy` (Buy now) still works.
+
+### Fix: local-k8s-up.sh did not pick up a rebuilt image (2026-12-03)
+
+Kareem still saw the first redesign (no cart) after re-running `local-k8s-up.sh`. Cause: images are always
+tagged `:dev`, so `kubectl apply` reports `web unchanged` and the running pods keep the old image even though the
+new one was imported. The script now runs `kubectl rollout restart` for web, search and payment after the apply.

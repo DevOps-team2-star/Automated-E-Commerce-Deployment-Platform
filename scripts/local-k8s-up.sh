@@ -42,6 +42,9 @@ kubectl -n shop create secret generic db-credentials \
 
 echo "==> Deploying"
 kubectl apply -k k8s/overlays/local
+# The image tag is always :dev, so `apply` sees no change and running pods keep the OLD image after a rebuild.
+# Restart the app Deployments (rolling, no downtime) so they start from the freshly imported images.
+kubectl -n shop rollout restart deploy/web deploy/search deploy/payment
 kubectl -n shop rollout status statefulset/db --timeout=180s
 for d in search payment web nginx; do kubectl -n shop rollout status deploy/$d --timeout=180s; done
 
