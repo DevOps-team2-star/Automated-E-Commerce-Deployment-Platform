@@ -18,8 +18,8 @@ done
 echo "==> Local Kubernetes (k3d cluster 'shop')"
 if k3d cluster list 2>/dev/null | grep -q '^shop'; then ok "k3d cluster shop exists"; else fail "k3d cluster shop not found" "./scripts/local-k8s-up.sh"; fi
 if kubectl get ns shop >/dev/null 2>&1; then
-  not_ready=$(kubectl -n shop get pods --no-headers 2>/dev/null | awk '{split($2,a,"/"); if (a[1]!=a[2] || $3!="Running") n++} END{print n+0}')
-  total=$(kubectl -n shop get pods --no-headers 2>/dev/null | wc -l)
+  not_ready=$(kubectl -n shop get pods --no-headers 2>/dev/null | awk '$3!="Terminating"{split($2,a,"/"); if (a[1]!=a[2] || $3!="Running") n++} END{print n+0}')
+  total=$(kubectl -n shop get pods --no-headers 2>/dev/null | grep -vc Terminating || true)
   [ "$total" -gt 0 ] && [ "$not_ready" -eq 0 ] && ok "shop pods: $total, all Running and Ready" || fail "shop pods not all Ready ($not_ready of $total)" "kubectl -n shop get pods ; kubectl -n shop describe pod <name>"
   kubectl -n shop get hpa >/dev/null 2>&1 && ok "HPA present: $(kubectl -n shop get hpa --no-headers | awk '{print $1}' | tr '\n' ' ')" || fail "no HPA in namespace shop" "kubectl apply -k k8s/overlays/local"
 else
