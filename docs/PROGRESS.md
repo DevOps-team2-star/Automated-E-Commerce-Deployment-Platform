@@ -346,3 +346,11 @@ stack. Old `/buy` (Buy now) still works.
 Kareem still saw the first redesign (no cart) after re-running `local-k8s-up.sh`. Cause: images are always
 tagged `:dev`, so `kubectl apply` reports `web unchanged` and the running pods keep the old image even though the
 new one was imported. The script now runs `kubectl rollout restart` for web, search and payment after the apply.
+
+## Part 9: rehearsal script and alert-demo fix (2026-12-04)
+
+Storefront PR #31 merged after Kareem tested it (cart drawer, count/total, payment methods).
+Added `scripts/rehearsal.sh` (timed one-command run of all automated demo steps, PASS/FAIL table, log file).
+Fixed `monitoring/alert-demo.sh`: the earlier rehearsal printed no alert states because Prometheus was not
+port-forwarded and `set -e` ended the script silently; it now starts a temporary port-forward itself and no
+longer exits when a poll fails. Not run by me (needs the local cluster): Kareem runs it.
