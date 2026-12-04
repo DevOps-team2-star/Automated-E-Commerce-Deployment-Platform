@@ -359,7 +359,7 @@ cd .. && ./terraform/emulator.sh destroy
 **→ Paste the output of the four commands.**
 
 ## Part 9 — Full demo rehearsal
-**Status: 🟡 built — needs your manual test (preflight script + local-mode runbook; real AWS still undecided)**
+**Status: ✅ confirmed 2026-12-04 (local rehearsal passed; real AWS still undecided)**
 
 - Infographic: not needed (it is the story of Parts 0–8)
 - Manual test steps: below

@@ -354,3 +354,15 @@ Added `scripts/rehearsal.sh` (timed one-command run of all automated demo steps,
 Fixed `monitoring/alert-demo.sh`: the earlier rehearsal printed no alert states because Prometheus was not
 port-forwarded and `set -e` ended the script silently; it now starts a temporary port-forward itself and no
 longer exits when a poll fails. Not run by me (needs the local cluster): Kareem runs it.
+
+## Part 9: rehearsal confirmed (2026-12-04)
+Kareem ran `scripts/rehearsal.sh` on the laptop. Evidence from his pasted output:
+- Preflight READY (fixed false NOT READY caused by Terminating pods, PR #33).
+- Storefront: cart UI present, cash-on-delivery order paid (total 119.88), declined card returned 402 "card declined".
+- HPA: search 2 -> 4 pods at ~247% CPU; scale-down waits ~5 min (default stabilization), so it stays 4 inside the 150 s window.
+- Rollback: bad release held back, `rollout undo`, 3802 responses all [200].
+- Alert `ShopHighErrorRate`: inactive -> pending -> firing.
+- Terraform on the emulator: `emulator.sh cycle` created and destroyed 47 resources, 0 EC2 left.
+Issue found: WSL had a broken IPv6 route, so `terraform init` hung reaching registry.terraform.io (and `git pull`
+failed). Fix: disable IPv6 in WSL (`sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1`) before the demo.
+Ctrl+Z during a run leaves `payment` in error mode: restore with `kubectl -n shop set env deploy/payment ERROR_RATE=0`.
