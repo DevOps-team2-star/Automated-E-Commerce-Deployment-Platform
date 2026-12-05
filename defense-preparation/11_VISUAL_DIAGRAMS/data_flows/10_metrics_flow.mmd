@@ -1,8 +1,0 @@
-flowchart LR
-  A[web / search / payment<br/>prometheus_client counters] -->|/metrics| SM[ServiceMonitor]
-  NX[nginx exporter :9113] -->|/metrics| SM
-  SM --> P[Prometheus<br/>scrape 15 s, retention 2 d]
-  P --> G[Grafana<br/>Golden Signals, Scaling]
-  P --> R[PrometheusRule<br/>4 alerts]
-  R --> AM[Alertmanager<br/>no receiver configured]
-  P -->|API server proxy| MG[Jenkins metric gate]

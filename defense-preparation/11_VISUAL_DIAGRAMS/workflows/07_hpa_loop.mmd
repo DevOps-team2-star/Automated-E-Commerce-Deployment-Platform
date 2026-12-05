@@ -1,6 +1,0 @@
-flowchart LR
-  L[hey load test] --> S[search pods<br/>burn_cpu per request]
-  S -->|CPU usage| M[metrics-server]
-  M --> H{HPA:<br/>avg CPU / request 100m<br/>> 60%?}
-  H -->|yes| UP[Scale up<br/>max 6, 4 locally]
-  H -->|no, for 120 s| DOWN[Scale down<br/>min 2]

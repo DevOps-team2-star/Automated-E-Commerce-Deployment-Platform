@@ -1,9 +1,0 @@
-flowchart TB
-  R[New release] --> L1{Layer 1<br/>readiness probe passes?}
-  L1 -->|no| H[Rollout stalls,<br/>old pods keep serving<br/>maxUnavailable 0]
-  H --> L2[Layer 2<br/>Jenkins post failure:<br/>kubectl rollout undo]
-  L1 -->|yes| L3{Layer 3<br/>metric gate:<br/>5xx ratio ≤ 5% for 120 s?}
-  L3 -->|no| L2
-  L3 -->|yes| Live([Release stays])
-  Live --> L4[Layer 4<br/>human finds a bug:<br/>shop-rollback job, any revision]
-  L5[Layer 5<br/>infra: S3 state versioning,<br/>RDS 1-day backup] -.-> Live
