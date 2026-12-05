@@ -8,6 +8,7 @@ Env vars:
   FAIL_READY      "true" makes /ready return 503 (simulates a bad release for rollback demos)
 """
 import os
+import socket
 import time
 
 import requests
@@ -18,6 +19,7 @@ STORE_TITLE = "DevOps Team 2 Shop"  # change me to demo a deployment
 VERSION = os.environ.get("APP_VERSION", "dev")
 
 SERVICE = "web"
+POD = socket.gethostname()  # shown in the footer: which pod served this page (Kubernetes sets it to the pod name)
 SEARCH_URL = os.environ.get("SEARCH_URL", "http://localhost:8081")
 PAYMENT_URL = os.environ.get("PAYMENT_URL", "http://localhost:8082")
 IMAGE_BASE_URL = os.environ.get("IMAGE_BASE_URL", "").rstrip("/")
@@ -32,13 +34,14 @@ PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ title }}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5a623'/%3E%3Cpath d='M16 7l8 4.5v9L16 25l-8-4.5v-9z' fill='none' stroke='%230f1b2d' stroke-width='2.2'/%3E%3C/svg%3E">
 <style>
  :root{--nav:#0f1b2d;--nav2:#1b2b44;--accent:#f5a623;--accent-d:#d98a0b;--buy:#ffcf4d;--link:#0a6ebd;--price:#b12704;--bg:#eaeded;--line:#d5d9d9}
  *{box-sizing:border-box}
  body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#0f1111;font-size:14px}
  a{color:var(--link);text-decoration:none}
  .top{background:var(--nav);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 18px}
- .logo{font-size:22px;font-weight:700;letter-spacing:.3px;color:#fff;white-space:nowrap}
+ .logo{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:700;letter-spacing:.3px;color:#fff;white-space:nowrap}
  .logo b{color:var(--accent)}
  .search{flex:1;display:flex;min-width:160px}
  .search input{flex:1;border:0;padding:11px 14px;font-size:15px;border-radius:6px 0 0 6px;outline:none}
@@ -109,10 +112,12 @@ PAGE = """<!doctype html>
  #result{margin:0 16px 12px;display:none}
  .emptycart{color:#565959;text-align:center;padding:40px 0}
  @media(max-width:640px){.top{flex-wrap:wrap}.ver{display:none}.hero h1{font-size:22px}}
+ .sub .demo{margin-left:auto;background:#2a3b57;color:#ffd58a;border:1px solid #f5a623;border-radius:12px;padding:2px 10px;font-size:12px}
+ footer code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px}
 </style></head>
 <body>
 <div class="top">
- <a class="logo" href="/">{{ title }}<b>.</b></a>
+ <a class="logo" href="/"><svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f5a623"/><path d="M16 7l8 4.5v9L16 25l-8-4.5v-9z" fill="none" stroke="#0f1b2d" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 11.5l8 4.5 8-4.5M16 16v9" fill="none" stroke="#0f1b2d" stroke-width="2.2" stroke-linejoin="round"/></svg><span>{{ title }}<b>.</b></span></a>
  <form class="search" method="get" action="/" role="search">
   <input name="q" value="{{ q }}" placeholder="Search products" aria-label="Search products">
   <button aria-label="Search">&#128269;</button>
@@ -120,7 +125,7 @@ PAGE = """<!doctype html>
  <button class="cartbtn" id="cartbtn" type="button" aria-label="Open cart">&#128722; <span class="bdg" id="cbadge">0</span> <span class="tot" id="ctotal">$0.00</span></button>
  <span class="ver">version {{ version }}</span>
 </div>
-<div class="sub"><a href="/">All products</a><span>Secure checkout</span><span>Live inventory</span><span>Zero-downtime releases</span></div>
+<div class="sub"><a href="/">All products</a><span>Secure checkout</span><span>Live inventory</span><span>Zero-downtime releases</span><span class="demo" title="Products, prices and orders are sample data. No real payment is taken.">Demo store &middot; sample data</span></div>
 <div class="hero"><div class="wrap" style="padding-bottom:0"><h1>{{ 'Results for "' ~ q ~ '"' if q else 'Everything you need, delivered continuously' }}</h1><p>{{ 'Browse the matching products below.' if q else 'Browse the catalogue, buy in one click.' }}</p></div></div>
 <div class="wrap">
  {% if message %}<div class="msg {{ 'ok' if ok else 'err' }}">{{ message }}</div>{% endif %}
@@ -153,7 +158,7 @@ PAGE = """<!doctype html>
  {% endfor %}
  </div>
 </div>
-<footer><a class="t" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top</a>{{ title }} &middot; version {{ version }}</footer>
+<footer><a class="t" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top</a>{{ title }} &middot; version {{ version }} &middot; served by pod <code>{{ pod }}</code></footer>
 <div id="ov" class="ov" hidden></div>
 <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Shopping cart">
  <div class="dh"><strong>Shopping cart</strong><button id="dclose" type="button" aria-label="Close cart">&times;</button></div>
@@ -300,6 +305,7 @@ def index():
             PAGE,
             title=STORE_TITLE,
             version=VERSION,
+            pod=POD,
             products=products,
             q=q,
             error=error,
