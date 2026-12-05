@@ -1,0 +1,17 @@
+flowchart LR
+  I([Internet]) -->|HTTP :80| ALB[ALB<br/>health check /healthz]
+  subgraph VPC["VPC 10.0.0.0/16 (2 AZ, no NAT)"]
+    subgraph Public[Public subnets]
+      SRV[EC2 k3s server<br/>t3.medium]
+      AG[EC2 k3s agents<br/>t3.small x 0-3]
+    end
+    subgraph Private[Private subnets]
+      RDS[(RDS PostgreSQL 16<br/>db.t4g.micro, encrypted)]
+    end
+  end
+  ALB -->|NodePort 30080 → nginx| SRV
+  ALB -->|NodePort 30080 → nginx| AG
+  SRV -->|Service db = ExternalName| RDS
+  AG -->|5432 from node SG only| RDS
+  S3[(S3 images bucket)] -.->|IMAGE_BASE_URL| SRV
+  ST[(S3 state bucket<br/>use_lockfile)] -.->|terraform state| TF[Terraform]

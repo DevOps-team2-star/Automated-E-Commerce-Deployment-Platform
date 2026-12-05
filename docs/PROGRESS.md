@@ -359,7 +359,7 @@ longer exits when a poll fails. Not run by me (needs the local cluster): Kareem 
 Kareem ran `scripts/rehearsal.sh` on the laptop. Evidence from his pasted output:
 - Preflight READY (fixed false NOT READY caused by Terminating pods, PR #33).
 - Storefront: cart UI present, cash-on-delivery order paid (total 119.88), declined card returned 402 "card declined".
-- HPA: search 2 -> 4 pods at ~247% CPU; scale-down waits ~5 min (default stabilization), so it stays 4 inside the 150 s window.
+- HPA: search 2 -> 4 pods at ~247% CPU; scale-down waits for the 120 s stabilization window set in k8s/base/hpa.yaml (plus metrics lag), so it stays 4 inside the 150 s cool-down window. (Corrected 5 Dec: earlier notes said ~5 min, which is the Kubernetes default, not our setting.)
 - Rollback: bad release held back, `rollout undo`, 3802 responses all [200].
 - Alert `ShopHighErrorRate`: inactive -> pending -> firing.
 - Terraform on the emulator: `emulator.sh cycle` created and destroyed 47 resources, 0 EC2 left.

@@ -47,7 +47,7 @@
 - **لماذا حذفنا `replicas:` من الـ YAML؟** `apply` يعيد الحالة إلى ما في الملف، فكان سيلغي عمل الـ HPA، فتركنا الـ HPA مالكًا وحيدًا لهذا الحقل.
 - **لماذا يحتاج HPA إلى `resources.requests`؟** نسبة الاستخدام = الاستهلاك ÷ المطلوب، فبدونه لا يوجد ما يُقسم عليه.
 - **لماذا Kustomize؟** تغيير مشترك يُكتب مرة في base ويصل للبيئتين دون نسخ ولصق.
-- **لماذا لا يعود الـ HPA إلى 2 فورًا؟** يتأخر نحو 5 دقائق عمدًا لمنع التذبذب.
+- **لماذا لا يعود الـ HPA إلى 2 فورًا؟** ينتظر نافذة استقرار مدتها 120 ثانية (`k8s/base/hpa.yaml`) مع تأخير بسيط في قراءة المقاييس، عمدًا لمنع التذبذب.
 
 ## الجزء 4: Prometheus وGrafana
 
@@ -60,7 +60,7 @@
 
 ## الجزء 5: Jenkins CI/CD
 
-**ماذا تقول:** Jenkins يعمل في Docker على الجهاز ويُضبط بالكود (JCasC)، وpipeline من **7 مراحل**: Checkout, Lint, Build, Test, Push, Deploy, Verify. الصور تُدفع بوسم الـ SHA، وVerify تتحقق من نجاح النشر وتشغّل smoke test وبوابة المقاييس. لدينا أربع مهام: shop-pipeline وshop-rollback وinfra-apply وinfra-destroy (هذه تعمل أيضًا ليليًا الساعة 23:00 بتوقيت القاهرة).
+**ماذا تقول:** Jenkins يعمل في Docker على الجهاز ويُضبط بالكود (JCasC)، وpipeline من **7 مراحل**: Checkout, Lint, Build, Test, Push, Deploy, Verify. الصور تُدفع بوسم الـ SHA، وVerify تتحقق من نجاح النشر وتشغّل smoke test وبوابة المقاييس. لدينا خمس مهام: shop-pipeline وshop-rollback وinfra-apply وinfra-emulator وinfra-destroy (الأخيرة تعمل أيضًا ليليًا الساعة 23:00 بتوقيت القاهرة).
 **اعرض:** Stage View لتشغيل ناجح.
 
 - **لماذا نربط Docker socket بدل Docker-in-Docker؟** أبسط وأسرع ويستعمل محرك Docker الموجود، ويتجنب مشاكل الاستقرار والامتيازات.
