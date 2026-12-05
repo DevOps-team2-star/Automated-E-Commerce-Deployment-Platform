@@ -1,0 +1,8 @@
+flowchart LR
+  A[infra-apply job] --> B[Bootstrap state bucket<br/>once]
+  B --> C[terraform init<br/>S3 backend]
+  C --> D[terraform plan]
+  D --> E[terraform apply<br/>VPC, EC2, RDS, S3, ALB]
+  E -->|local_file: inventory + tf vars| F[ansible-playbook site.yml<br/>common, k3s, platform, app_config]
+  F --> G[shop-pipeline<br/>TARGET_ENV=aws]
+  H[infra-destroy job<br/>nightly 23:00 Cairo] --> I[terraform destroy<br/>verify 0 EC2 left]

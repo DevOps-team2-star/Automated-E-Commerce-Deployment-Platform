@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph R1["Part 1 · the shop and how it runs"]
+    direction LR
+    A1["A · slides 1-7<br/>problem, shop, architecture,<br/>request path · 6:15"] --> DK["Docker · 8<br/>images + compose · 1:30"] --> K8["Kubernetes · 9<br/>self-healing + HPA · 2:00"] --> B1["B · 10<br/>monitoring · 1:30"]
+  end
+  subgraph R2["Part 2 · shipping and infrastructure"]
+    direction LR
+    KS1["Kareem · 11-12<br/>CI/CD + rollback · 3:30"] --> B2["B · 13<br/>Terraform / AWS · 1:45"] --> KS2["Kareem · 14<br/>Ansible · 1:15"] --> A2["A · 15<br/>evidence · 0:45"]
+  end
+  subgraph R3["Part 3 · proof and close"]
+    direction LR
+    K82["Kubernetes · 16<br/>live demo · 5:00"] --> B3["B · 17<br/>limits · 1:00"] --> A3["A · 18<br/>conclusion · 0:45"] --> Q["Buffer / questions · 4:45"]
+  end
+  B1 --> KS1
+  A2 --> K82
+  classDef a fill:#dbe7ff,stroke:#0a5cff
+  classDef d fill:#d6f2e4,stroke:#00a05a
+  classDef k fill:#e8dcff,stroke:#7a3cff
+  classDef b fill:#fff0cc,stroke:#c88a00
+  classDef s fill:#fde0de,stroke:#e6261f
+  class A1,A2,A3 a
+  class DK d
+  class K8,K82 k
+  class B1,B2,B3 b
+  class KS1,KS2 s
