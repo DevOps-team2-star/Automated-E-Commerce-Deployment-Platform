@@ -2,7 +2,7 @@ window.D = window.D || {};
 D.deck = {
   intro: "الـ deck نفسه بالإنجليزي (ده اللي على الشاشة قدام اللجنة)، و 18 شريحة، بنفس ترتيب الكلام في قسم 07: المراقبة قبل الـ CI/CD عن قصد، و Terraform قبل Ansible. Morph بيشتغل بين 4←5، و 5←6، و 11←12، و 13←14 على PowerPoint 2019 أو Microsoft 365. على البرامج القديمة أو LibreOffice هتشوف Fade بداله. وفي notes كل شريحة: PRESENTER، و TIME، و SCRIPT، و DO NOT CLAIM، و TRANSITION.",
   files: [
-    ["08_presentation/Defense_Presentation.pptx", "الملف اللي هتعرضوا منه (PowerPoint، فيه Morph و speaker notes)"],
+    ["08_presentation/Defense_Presentation.pptx", "الملف اللي هتعرضوا منه (PowerPoint، فيه Morph و speaker notes). موجود في الريبو وفي الـ zip، والصفحة المنشورة على claude.ai مابتعرضش ملفات pptx، فنزّله من GitHub."],
     ["08_presentation/Defense_Presentation.pdf", "نسخة احتياطي من غير Morph"],
     ["08_presentation/source/build.js", "الكود اللي بيبني الـ deck (pptxgenjs)"],
     ["08_presentation/source/add_morph.py", "بيضيف Morph للشرائح 5 و 6 و 12 و 14"]
