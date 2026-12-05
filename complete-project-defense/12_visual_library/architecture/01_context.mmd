@@ -1,0 +1,10 @@
+flowchart LR
+  Shopper([Shopper browser]) -->|HTTP :80 / :8888| Shop[E-commerce platform]
+  Dev([Developer]) -->|git push / PR| GitHub[(GitHub repo)]
+  GitHub -->|pollSCM every 2 min| Jenkins[Jenkins CI/CD]
+  Jenkins -->|push image tag = git SHA| Registry[(Image registry<br/>local k3d :5050 / Docker Hub)]
+  Jenkins -->|kubectl apply -k overlay| Shop
+  Registry -->|image pull| Shop
+  Shop -->|/metrics scraped every 15 s| Prom[Prometheus + Grafana]
+  Ops([DevOps team]) -->|dashboards, alerts| Prom
+  Jenkins -->|terraform + ansible| AWS[(AWS eu-central-1<br/>target, emulator-verified)]

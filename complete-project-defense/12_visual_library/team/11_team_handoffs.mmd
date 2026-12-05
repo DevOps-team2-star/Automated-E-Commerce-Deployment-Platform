@@ -1,0 +1,10 @@
+flowchart LR
+  A["Member A<br/>App + Nginx<br/>opens and closes"] -->|"request path:<br/>what Docker packages"| D["Docker member<br/>Dockerfiles, compose"]
+  D -->|"Build stage builds the images"| J["Kareem<br/>CI/CD: Jenkins 7 stages"]
+  J -->|"Push image:SHA"| R[("Registry")]
+  J -->|"Deploy: kubectl apply -k"| K["Kubernetes member<br/>Deployments, probes, HPA"]
+  K -->|"readiness + rollout undo<br/>make rollback safe"| J
+  M["Member B<br/>Monitoring: Prometheus"] -->|"metric gate reads the 5xx ratio"| J
+  T["Member B<br/>Terraform / AWS"] -->|"writes inventory + tf vars"| AN["Kareem<br/>Ansible"]
+  AN -->|"installs k3s, writes kubeconfig"| K
+  AN -->|"kubeconfig for TARGET_ENV=aws"| J
