@@ -1,0 +1,9 @@
+flowchart LR
+  D["Docker<br/>(member: TBD)<br/>Dockerfiles, compose"] -->|"Build stage builds them"| J["CI/CD<br/>(Kareem)<br/>Jenkins 7 stages"]
+  J -->|"Push image:SHA"| R[("Registry")]
+  J -->|"Deploy: kubectl apply -k"| K["Kubernetes<br/>(member: TBD)<br/>Deployments, probes, HPA"]
+  K -->|"readiness + rollout undo<br/>make rollback safe"| J
+  M["Monitoring<br/>Prometheus"] -->|"metric gate reads 5xx ratio"| J
+  T["Terraform"] -->|"writes inventory"| A["Ansible<br/>(Kareem)"]
+  A -->|"installs k3s, writes kubeconfig"| K
+  A -->|"kubeconfig for TARGET_ENV=aws"| J

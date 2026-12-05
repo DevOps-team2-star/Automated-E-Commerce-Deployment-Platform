@@ -5,6 +5,7 @@
 ---
 
 ### Slide 1 — Title
+**المقدّم:** الفريق (اتفقوا مين يفتتح)
 1. **عن إيه؟** تعريف بالمشروع والفريق.
 2. **ليه مهمة؟** أول انطباع؛ لازم نقول من الأول إن التطبيق جالنا جاهز وشغلنا هو المنصة.
 3. **تقنيًا:** الشريط اللي تحت (commit → build → test → deploy → verify → observe) هو دورة DevOps كلها في سطر.
@@ -17,6 +18,7 @@
 10. **نصايح:** ما تقولش إننا كتبنا المتجر. خليك قصير.
 
 ### Slide 2 — Releases are when shops go down
+**المقدّم:** الفريق
 1. **عن إيه؟** المشكلة: المواقع بتقع غالبًا وقت التحديث.
 2. **ليه مهمة؟** كل جزء في المشروع بيحل واحدة من الأربع مشاكل دي.
 3. **تقنيًا:** أربع مخاطر: release بايظ، زحمة مفاجئة، فشل الدفع من غير ما حد يحس، وسيرفرات متظبطة باليد (environment drift).
@@ -29,6 +31,7 @@
 10. **نصايح:** اربط كل رقم من الأربعة بشريحة جاية ("هنشوف ده في الـ rollback").
 
 ### Slide 3 — Each risk became a measurable target
+**المقدّم:** الفريق
 1. **عن إيه؟** جدول: الخطر ← الهدف الرقمي ← الأداة ← الملف.
 2. **ليه مهمة؟** اللجنة بتحب الأرقام اللي تتقاس، وعمود "Where" بيوريهم إننا نعرف الكود.
 3. **تقنيًا:** صفر توقف (rolling update + readiness)، rollback لو الـ 5xx عدّت 5%، HPA من 2 لـ 6 pods عند 60% CPU (4 على اللابتوب)، 4 alerts ولوحتين، rate limit 10/ث، والـ AWS كله كود.
@@ -41,6 +44,7 @@
 10. **نصايح:** ما تقولش إن صف AWS اتطبق على AWS حقيقي.
 
 ### Slide 4 — A small shop made of four services
+**المقدّم:** الفريق
 1. **عن إيه؟** التطبيق: web, search, payment, db.
 2. **ليه مهمة؟** لازم اللجنة تفهم إحنا بننشر إيه قبل ما نشرح إزاي.
 3. **تقنيًا:** web = واجهة Flask فيها السلة والدفع. search = كتالوج المنتجات والبحث. payment = دفع وهمي بيسجل الطلبات وينقص المخزون؛ أي كارت آخره 0000 بيترفض (402). db = PostgreSQL فيها جدولين. وفيه مفاتيح للعرض: `ERROR_RATE` بيخلي payment يرجع 500، `FAIL_READY` بيخلي web مش جاهز، `CPU_WORK` بيخلي search يحرق CPU.
@@ -53,6 +57,7 @@
 10. **نصايح:** وضّح إن الدفع وهمي من غير ما تعتذر.
 
 ### Slide 5 — Four layers: ship, run, observe, provision (Morph)
+**المقدّم:** الفريق (كل واحد يعرف يشرحها)
 1. **عن إيه؟** الصورة الكبيرة للمنصة.
 2. **ليه مهمة؟** أهم شريحة؛ كل حد في التيم لازم يشرحها من غير ورق.
 3. **تقنيًا:** SHIP: Git → Jenkins (7 مراحل) → registry بـ tag = git SHA → `kubectl apply -k`. RUN: Users → nginx → web → search/payment → db جوه namespace اسمه `shop`. OBSERVE: Prometheus + Grafana. PROVISION: Terraform يبني AWS، وAnsible يحوّل السيرفرات لـ cluster.
@@ -65,6 +70,7 @@
 10. **نصايح:** ما تقولش إن طبقة AWS شغالة دلوقتي.
 
 ### Slide 6 — Every request enters through Nginx (Morph zoom)
+**المقدّم:** [عضو Nginx]
 1. **عن إيه؟** رحلة طلب واحد.
 2. **ليه مهمة؟** سؤال "trace a request" من أشهر أسئلة اللجان.
 3. **تقنيًا:** nginx (2 نسخ) بيوزع: `/` → web، `/api/search/` → search، `/api/payment/` → payment مع rate limit 10/ث burst 20 وبعدها 429. web بيكلم search عشان المنتجات، وpayment مرة لكل سطر في السلة. الخدمات بتلاقي بعض بأسماء الـ Service (`search:8081`).
@@ -77,6 +83,7 @@
 10. **نصايح:** الأسهم المتقطعة = مسارات API العامة؛ المتصلة = مسار الواجهة.
 
 ### Slide 7 — Checkout: from cart to an order row
+**المقدّم:** الفريق
 1. **عن إيه؟** خطوات الشراء وقاعدة البيانات.
 2. **ليه مهمة؟** بتوريهم إننا فاهمين الكود مش بس الأدوات.
 3. **تقنيًا:** السلة في المتصفح (localStorage). `POST /checkout` بيتأكد من طريقة الدفع (card/cod/bank/wallet) وإن السلة من 1 لـ 20 سطر. لكل سطر web بينادي `/pay`. payment بيعمل `SELECT … FOR UPDATE` (قفل على صف المنتج)، يشيك المخزون (409 لو مش كفاية)، الكارت 0000 → 402، وبعدين ينقص المخزون ويكتب order في نفس الـ transaction.
@@ -89,6 +96,7 @@
 10. **نصايح:** ما تقولش إن منع البيع الزيادة اتختبر تحت ضغط؛ موجود في الكود بس.
 
 ### Slide 8 — Small, non-root images, one compose file
+**المقدّم:** [عضو Docker]
 1. **عن إيه؟** Docker و Compose.
 2. **ليه مهمة؟** Deliverable رقم 1.
 3. **تقنيًا:** Dockerfile بمرحلتين: builder ينزّل المكتبات، runtime فيه المكتبات والكود بس، بيشتغل بـ user 10001، وفيه HEALTHCHECK. الـ tag = git SHA. gunicorn بـ worker واحد و8 threads عشان عدادات Prometheus تبقى صح. Compose: nginx بس اللي فاتح port، والتشغيل بيستنى الـ healthchecks، والباسورد لازم من `.env`.
@@ -101,6 +109,7 @@
 10. **نصايح:** ما تقولش إن فيه vulnerability scanning؛ مفيش.
 
 ### Slide 9 — Self-healing and autoscaling
+**المقدّم:** [عضو Kubernetes]
 1. **عن إيه؟** Kubernetes: probes، rolling update، HPA، PDB، والرسم البياني من البروفة.
 2. **ليه مهمة؟** Deliverable 3 وفيها دليل حقيقي.
 3. **تقنيًا:** readiness بيحدد مين ياخد traffic، liveness بيعيد تشغيل العالق. Rolling update: `maxSurge 1, maxUnavailable 0`. HPA على web و search: الهدف 60% من الـ request (100m CPU)، من 2 لـ 6 (4 محليًا). التقليل بيستنى نافذة 120 ثانية. PDB: نسخة واحدة على الأقل دايمًا.
@@ -113,6 +122,7 @@
 10. **نصايح:** النافذة **120 ثانية** (مش 5 دقايق)، وبعدها تأخير بسيط من metrics-server.
 
 ### Slide 10 — Seven stages from commit to verified deploy
+**المقدّم:** Kareem (CI/CD)
 1. **عن إيه؟** Jenkins pipeline.
 2. **ليه مهمة؟** Deliverable 2، ودايمًا عليه أسئلة كتير.
 3. **تقنيًا:** Jenkins بيشيك Git كل دقيقتين. Checkout (tag = SHA)، Lint (hadolint، kustomize build، py_compile، terraform fmt، check-sync)، Build (compose build)، Test (smoke test فيه شراء حقيقي وكارت مرفوض)، Push، Deploy (`kustomize edit set image` + `kubectl apply -k`)، Verify. 5 jobs متعرفين ككود.
@@ -125,6 +135,7 @@
 10. **نصايح:** ما تقولش إن فيه unit tests.
 
 ### Slide 11 — Five layers stop a bad release (Morph)
+**المقدّم:** Kareem (CI/CD)، وعضو Kubernetes يشرح الطبقة 1
 1. **عن إيه؟** الـ rollback الآلي بطبقاته.
 2. **ليه مهمة؟** أقوى نقطة في المشروع.
 3. **تقنيًا:** (1) readiness + `maxUnavailable 0`: النسخة اللي مش جاهزة ما تاخدش traffic. (2) Jenkins `post { failure }` بيعمل `rollout undo` بس لو كنا نشرنا فعلًا. (3) metric gate: لو الـ 5xx > 5% خلال 120 ثانية → Verify يفشل → طبقة 2. (4) job يدوي `shop-rollback`. (5) state متنسخ في S3 + backup لـ RDS.
@@ -137,6 +148,7 @@
 10. **نصايح:** طبقة 5 = نسخ احتياطية، مش استرجاع أوتوماتيك.
 
 ### Slide 12 — One set of metrics, three consumers
+**المقدّم:** [عضو المراقبة]
 1. **عن إيه؟** المراقبة.
 2. **ليه مهمة؟** Deliverable 5.
 3. **تقنيًا:** كل خدمة بتطلع `/metrics`، وnginx عنده exporter. Prometheus بيسحب كل 15 ثانية ويحتفظ يومين. تلاتة بيقروا: Grafana (لوحتين)، 4 قواعد تنبيه، والـ metric gate في Jenkins. اختبار التنبيه: inactive → pending → firing بعد دقيقتين بالظبط (`for: 2m`).
@@ -149,6 +161,7 @@
 10. **نصايح:** ما تقولش إن فيه central logging.
 
 ### Slide 13 — The AWS environment, written in Terraform
+**المقدّم:** [عضو Terraform]
 1. **عن إيه؟** تصميم AWS بالكود.
 2. **ليه مهمة؟** Deliverable 7.
 3. **تقنيًا:** ALB على 80 → NodePort 30080 على كل node → nginx. k3s server (t3.medium) + agents (t3.small، من 0 لـ 3). RDS في private subnets ومفتوح بس لـ security group بتاع الـ nodes. Service `db` من نوع ExternalName بيشاور على RDS. الـ state في S3 مع `use_lockfile`. حماية: SSH مش مفتوح للعالم، agents ماكس 3، كله tagged.
@@ -161,6 +174,7 @@
 10. **نصايح:** المربع البرتقالي تحت لازم يتقال بصوتك.
 
 ### Slide 14 — Terraform creates, Ansible configures (Morph)
+**المقدّم:** Kareem (Ansible)
 1. **عن إيه؟** التسليم من Terraform لـ Ansible.
 2. **ليه مهمة؟** Deliverable 4.
 3. **تقنيًا:** Terraform بيكتب inventory وملف متغيرات من الـ outputs الحقيقية (`local_file`). Ansible agentless عبر SSH. 4 plays: common، k3s_server، k3s_agent، platform + app_config. بعدها Jenkins يشغّل الـ pipeline على AWS.
@@ -173,6 +187,7 @@
 10. **نصايح:** Ansible اتشيك static بس.
 
 ### Slide 15 — What we measured, not estimated
+**المقدّم:** الفريق
 1. **عن إيه؟** الأدلة.
 2. **ليه مهمة؟** بتحول الكلام لإثبات.
 3. **تقنيًا:** صفر طلبات فاشلة في 3 تجارب rollback (6571، 7226، 3802). HPA 2→4. التنبيه دقيقتين. Terraform 47 على المحاكي. Pipeline 7/7 أخضر (builds #1 و #2 يوم 26 نوفمبر).
@@ -185,6 +200,7 @@
 10. **نصايح:** شغّلوا `shop-pipeline` مرة قبل المناقشة عشان الرقم ده يبقى حديث.
 
 ### Slide 16 — Live demo
+**المقدّم:** المشغّل + المتكلم
 1. **عن إيه؟** خطة العرض الحي (5 دقايق).
 2. **ليه مهمة؟** اللجنة بتصدق اللي بتشوفه.
 3. **تقنيًا:** preflight → المتجر والسلة → autoscaling → bad release → alert → Jenkins و Grafana. التفاصيل في `10_LIVE_DEMO_RUNBOOK.md`.
@@ -197,6 +213,7 @@
 10. **نصايح:** ممنوع Ctrl+Z. المتجر على `127.0.0.1:8888`.
 
 ### Slide 17 — Trade-offs we chose and gaps we know
+**المقدّم:** الفريق
 1. **عن إيه؟** الصراحة.
 2. **ليه مهمة؟** اللجنة بتحترم اللي عارف حدود شغله.
 3. **تقنيًا:** k3s بدل EKS (نديره بنفسنا)، محاكي بدل AWS، Nginx بإيدنا، worker واحد، Docker socket في Jenkins. ناقص: AWS حقيقي، unit tests، HTTPS، تنبيهات بالإيميل، central logging، connection pooling.
@@ -209,6 +226,7 @@
 10. **نصايح:** ما تختمش عليها؛ دي قبل الأخيرة.
 
 ### Slide 18 — Conclusion
+**المقدّم:** الفريق
 1. **عن إيه؟** 3 رسايل + الخطوة الجاية + أسئلة.
 2. **ليه مهمة؟** آخر حاجة تفضل في دماغ اللجنة.
 3. **تقنيًا:** نشر آمن، سعة مرنة، كله كود.
