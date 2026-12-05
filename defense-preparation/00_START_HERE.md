@@ -1,5 +1,7 @@
 # 00 — Start Here: Defense Preparation Package
 
+> **Arabic learning path first:** open `AR_00_START_HERE.md` (Egyptian Arabic roadmap) and the interactive `VISUAL_GUIDE.html`. The English files below are the evidence-level reference.
+
 Project: **Automated E-Commerce Deployment Platform** · DEPI DevOps · Team 2 · defense **Sun 6 Dec 2026, 7:00 PM**.
 Built from the repository at commit `cff9ebf` (release `v1.0.0` + docs). Nothing in `app/`, configs or Git history was changed to make this package.
 

@@ -1,0 +1,7 @@
+flowchart TB
+  TF["terraform apply"] -->|"local_file: inventory/aws.ini + group_vars/all/tf.yml"| W["wait-for-hosts.yml<br/>SSH reachable"]
+  W --> P1["Play 1 · hosts: k3s<br/>role common<br/>packages, sysctl, br_netfilter,<br/>SSH keys only, auto updates"]
+  P1 --> P2["Play 2 · hosts: server<br/>role k3s_server<br/>install k3s (creates: skip),<br/>token, node Ready, kubeconfig"]
+  P2 -->|"k3s_join_token (no_log)"| P3["Play 3 · hosts: agents<br/>role k3s_agent<br/>join cluster"]
+  P3 --> P4["Play 4 · localhost via K8s API<br/>platform: kube-prometheus-stack<br/>app_config: Service db (ExternalName → RDS),<br/>Secret db-credentials, ConfigMap shop-env"]
+  P4 --> SP["shop-pipeline TARGET_ENV=aws"]

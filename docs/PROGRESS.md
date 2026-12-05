@@ -366,3 +366,14 @@ Kareem ran `scripts/rehearsal.sh` on the laptop. Evidence from his pasted output
 Issue found: WSL had a broken IPv6 route, so `terraform init` hung reaching registry.terraform.io (and `git pull`
 failed). Fix: disable IPv6 in WSL (`sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1`) before the demo.
 Ctrl+Z during a run leaves `payment` in error mode: restore with `kubectl -n shop set env deploy/payment ERROR_RATE=0`.
+
+## Defense learning system in Egyptian Arabic (2026-12-05)
+Added `defense-preparation/AR_00..AR_07` (roadmap, full project explanation, specialization guides for the
+confirmed presentation split: Kareem = Ansible + CI/CD, a Docker member, a Kubernetes member, plus a guide for
+the remaining topics; question bank with an answer-building method; mock defense; live demo guide), an
+interactive RTL visual guide `defense-preparation/VISUAL_GUIDE.html` (metro map with per-component deep dives,
+request stepper, pipeline failure simulator, rolling update/rollback stepper, HPA calculator, Terraform ->
+Ansible with idempotency demo, team hand-off map, reality table, quiz; tested headless at 1366/760/390 px,
+light and dark, no console errors), two new diagrams (team hand-offs, Ansible plays), presenter per slide in
+the deck notes and the logo on the cover. Storefront branding (logo, "sample data" label, serving pod in the
+footer) is on branch `feat/storefront-branding`, PR #37, intentionally not merged before the defense.

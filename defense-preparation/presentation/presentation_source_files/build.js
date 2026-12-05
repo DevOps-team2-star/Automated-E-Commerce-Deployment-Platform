@@ -18,6 +18,7 @@ const THEME = {
 };
 const HEX = THEME.colors;
 const OUT = process.argv[2] || "Ecommerce_Automation_Defense.pptx";
+const LOGO = "image/png;base64," + require("fs").readFileSync(path.join(__dirname, "logo.png")).toString("base64");
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
@@ -79,8 +80,12 @@ function panel(s, name, x, y, w, h, text, dark) {
     objectName: "!!" + name });
   label(s, text, x + 0.15, y + 0.06, w - 0.3, 0.3, { fs: 11, bold: true, color: C.accent1, align: "left", name: "!!" + name + "_l" });
 }
+const WHO = ["Team (agree who opens)", "Team", "Team", "Team", "Team (everyone must be able to explain it)", "[Nginx member]", "Team", "[Docker member]", "[Kubernetes member]", "Kareem (CI/CD)", "Kareem (CI/CD); Kubernetes member explains layer 1", "[Monitoring member]", "[Terraform member]", "Kareem (Ansible)", "Team", "Demo operator + presenter", "Team", "Team"];
+let noteN = 0;
 function notes(s, n) {
+  const who = WHO[noteN++] || "Team";
   s.addNotes([
+    `PRESENTER: ${who}`,
     `TIME: ${n.time}`,
     `MESSAGE: ${n.msg}`,
     `SCRIPT: ${n.script}`,
@@ -99,7 +104,8 @@ function slide(master, sec) {
 
 // ================= 1 COVER =================
 let s = slide("COVER", "Opening");
-s.addText("DEPI · DevOps Specialization · Team 2", { x: 0.8, y: 0.9, w: 11, h: 0.4, fontSize: 14, bold: true,
+s.addImage({ data: LOGO, x: 0.8, y: 0.82, w: 0.55, h: 0.55, altText: "Project logo: a parcel mark" });
+s.addText("DEPI · DevOps Specialization · Team 2", { x: 1.55, y: 0.9, w: 11, h: 0.4, fontSize: 14, bold: true,
   charSpacing: 3, color: C.accent1, margin: 0, isTextBox: true });
 s.addText("Automated E-Commerce\nDeployment Platform", { x: 0.8, y: 1.6, w: 11.5, h: 2.2, fontFace: "Cambria",
   fontSize: 54, bold: true, color: C.background1, margin: 0, isTextBox: true, valign: "top" });
