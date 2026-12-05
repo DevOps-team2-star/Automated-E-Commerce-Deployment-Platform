@@ -1,0 +1,10 @@
+flowchart LR
+  U([Browser]) -->|HTTP| N[nginx x2<br/>:8080, rate limit]
+  N -->|"/ → web:8080"| W[web<br/>Flask storefront<br/>HPA 2-6]
+  N -->|"/api/search/ → search:8081"| S[search<br/>HPA 2-6]
+  N -->|"/api/payment/ → payment:8082<br/>10 r/s burst 20"| P[payment x2]
+  W -->|"GET /products, /search (SEARCH_URL)"| S
+  W -->|"POST /pay per cart line (PAYMENT_URL)"| P
+  S -->|SELECT products| D[(PostgreSQL 16<br/>StatefulSet local / RDS AWS)]
+  P -->|"SELECT ... FOR UPDATE, UPDATE stock, INSERT order"| D
+  X[nginx-prometheus-exporter sidecar] -->|stub_status| N
